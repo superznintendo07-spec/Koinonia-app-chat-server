@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Koinonía App Server</title>
+</head>
+<body style="background: #000; color: #fff; font-family: sans-serif; text-align: center;">
+    <h1 style="color: #00ff00;">Koinonía Server Activo</h1>
+    <p id="status">Esperando petición de Pocket Code...</p>
+
+    <script>
+        // Función principal que activa el envío grupal
+        async function enviarKoinonia() {
+            const params = new URLSearchParams(window.location.search);
+            if (!params.has('msg')) return;
+
+            const miNombre = params.get('nombre');
+            const mensaje = params.get('msg');
+            const listaContactos = params.get('numeros').split(","); // Recibe: 5326497178,53...
+            
+            // Formato con Hora
+            const ahora = new Date();
+            const hora = ahora.getHours() + ":" + ahora.getMinutes().toString().padStart(2, '0');
+            const mensajeFinal = `[${hora}] ${miNombre}: ${mensaje}`;
+
+            document.getElementById('status').innerText = "Enviando mensaje grupal...";
+
+            // Bucle para enviar a cada canal de NTFY (Koinonía)
+            for (let num of listaContactos) {
+                await fetch(`https://ntfy.sh/koinonia_chat_${num.trim()}`, {
+                    method: 'POST',
+                    body: mensajeFinal
+                });
+            }
+
+            document.getElementById('status').innerText = "¡Mensaje entregado a todos!";
+        }
+
+        // Ejecutar al cargar la página si hay parámetros
+        enviarKoinonia();
+    </script>
+</body>
+</html>
+
